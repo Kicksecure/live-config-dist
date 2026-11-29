@@ -6,8 +6,7 @@
 overlay_pack_enabled() {
   local cmdline_file
 
-  cmdline_file="${OVERLAY_PACK_CMDLINE_FILE:-/proc/cmdline}"
-  if [ -r "${cmdline_file}" ] && grep --word-regexp -- devoverlay "${cmdline_file}" >/dev/null 2>&1; then
+  if [ "$(get-kernel-param 'devoverlay')" = 'GKP_PRESENT' ]; then
     return 0
   fi
   if [ "${DEVOVERLAY:-}" = 'true' ]; then

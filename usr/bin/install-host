@@ -22,16 +22,10 @@ export LC_ALL=C
 # shellcheck source=../../../helper-scripts/usr/libexec/helper-scripts/try-wait-for-system-ready
 source "${HELPER_SCRIPTS_PATH:-}"/usr/libexec/helper-scripts/try-wait-for-system-ready
 
-kernel_cmdline=''
-if [ -f /proc/cmdline ]; then
-  kernel_cmdline="$(cat -- /proc/cmdline)"
-elif [ -f /proc/1/cmdline ]; then
-  kernel_cmdline="$(cat -- /proc/1/cmdline)"
-fi
-
 if getent passwd sysmaint >/dev/null; then
-   if ! [[ "${kernel_cmdline}" =~ 'boot-role=sysmaint' ]] \
-      && ! [[ "${kernel_cmdline}" =~ 'boot-role=unrestricted-admin' ]]; then
+   boot_role="$(get-kernel-param 'boot-role')"
+   if [ "${boot_role}" != 'sysmaint' ] \
+      && [ "${boot_role}" != 'unrestricted-admin' ]; then
       printf '%s\n' "$0: ERROR: **Boot Using \"LIVE Mode | SYSMAINT Session\" Boot Option To Proceed**
 
 You are currently booted into 'LIVE Mode | USER Session', which does not provide administrative ('root') access. To install the system, reboot and select \"LIVE Mode | SYSMAINT Session\" at the boot menu.
