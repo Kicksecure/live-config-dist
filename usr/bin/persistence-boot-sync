@@ -19,11 +19,9 @@ export LC_ALL=C
 kernel_src_dir="${LIVE_PERSISTENCE_KERNEL_SRC:-/boot}"
 persistence_label='persistence'
 boot_label='persistbootx'
-cmdline_file="${PERSISTENT_BOOT_CMDLINE_FILE:-/proc/cmdline}"
 
 ## If no persistence overlay is active, exit.
-if [ ! -r "${cmdline_file}" ] \
-   || ! grep --quiet --extended-regexp -- "rd[.]live[.]overlay=LABEL=${persistence_label}(:|[[:space:]]|\$)" "${cmdline_file}"; then
+if ! [[ "$(get-kernel-param "rd.live.overlay=LABEL")" =~ "${persistence_label}"(:|[[:space:]]|$) ]]; then
    exit 0
 fi
 
